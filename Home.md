@@ -16,7 +16,7 @@ Right now this is just a CLI tool, but I do have plans for making a fully featur
 
 The commands are broken down into a few different sections . 
 
-### Primary
+### [[Primary|Primary]]
 These are the main command you'll use to manage your mods.
 
 * Sync
@@ -24,7 +24,7 @@ These are the main command you'll use to manage your mods.
 * Update
 * Install 
 
-### Utility
+### [[Utility|Utility]]
 Utility commands are mostly for ease-of-use, but don't directly affect your mods. 
 
 * Info
@@ -32,7 +32,7 @@ Utility commands are mostly for ease-of-use, but don't directly affect your mods
 * Download
 * Misc
 
-### Modpack
+### [[Modpacks |Modpacks]]
 Modpacks are treated differently than mods, but work off very similar commands
 
 * List
@@ -43,7 +43,7 @@ Modpacks are treated differently than mods, but work off very similar commands
 * Disable
 * Info
 
-### Config
+### [[Config|Config]]
 Rustique has a quite a few variables you can use to modify how Rustique works.
 
 * Set
