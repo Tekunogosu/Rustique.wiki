@@ -182,6 +182,9 @@ This is identical to the `Rustique list` command except you won't see a `Missing
 
 Finally, lets enable modpack! Here we will use the modid `tmmv`. The enable command will only use the modid that shows up in `list`. If you see a numerical ID where it says `tmmv`, then use the numerical id
 
+_<u>`!NOTE FOR WINDOWS!: You have to run powershell, or whatever terminal you are using, as administrator. Symlinks can only be created by an admin for some reason.`</u>_
+
+
 ```shell
 $ ./Rustique modpack enable tmmv
 ```
