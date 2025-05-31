@@ -48,7 +48,7 @@ $ ./Rustique search -q modpack
 ```
 The `-q` stands for query and will search all text fields from the following api call: https://mods.vintagestory.at/api/mods 
 
-##### This is the results of that command. In the terminal its all nicely colored :3
+**This is the results of that command. In the terminal its all nicely colored :3**
 
 ```markdown
 ╭───────┬──────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -222,12 +222,352 @@ $ ./Rustique modpack disable tmmv
 
 ## Create
 
-## Install
+Creating a modpack is pretty simple, but there are some things to keep in mind.
+
+When you create a modpack, it uses the default mods directory as the source of the mods. This path can be set in the rustique config
+with `Rustique config set -m /path/to/your/mods` or you can set the mod dir at runtime `Rustique -m /path/to/your/mods modpack create ..`. 
+
+It's important to know what directory you are creating your modpack from because by default, creating a modpack will MOVE those files
+from the directory and place it in `~/.config/rustique/modpacks/installed/yourpackid`. You can **COPY** instead of **MOVE** with 
+`Rustique modpack create --copy-mods ..`
+
+
+### Let's make a modpack - Step by step
+
+#### Install mods
+Lets grab 3 mods, `alchemy`, `armory`, `primitivesurvival` -- these are arbitrary, pick whatever you want
+
+```shell
+$ ./Rustique install alchemy armory primitivesurvival
+```
+```markdown
+╭───────────────────────────────────────────────────╮
+  Installing..   alchemy, armory, primitivesurvival  
+╰───────────────────────────────────────────────────╯
+╭─────────────────────────┬────────╮
+│  Successfully Installed ┆        │
+╞═════════════════════════╪════════╡
+│ Alchemy                 ┆ 1.6.39 │
+│ Combat Overhaul         ┆ 0.3.9  │
+│ Combat Overhaul: Armory ┆ 0.2.4  │
+│ Overhaul lib            ┆ 0.2.8  │
+│ Primitive Survival      ┆ 3.7.7  │
+╰─────────────────────────┴────────╯
+╭──────────────────────────╮
+│ Total mods Installed   5 │
+╰──────────────────────────╯
+╭─────────────────────────────────────────────────────────╮
+  Syncing...   /home/theysa/.config/VintagestoryData/Mods  
+╰─────────────────────────────────────────────────────────╯
+╭────────────────────────────────────╮
+  Sync operation completed:    1.62s  
+╰────────────────────────────────────╯
+╭───────────────────────────────────────╮
+  Install operation completed:    5.38s  
+╰───────────────────────────────────────╯
+```
+Nice and easy. If you ever want to find new mods you can use `Rustique search -q "search stuff"` to find new mods.
+
+#### Create the modpack
+Now that we have the mods we want in our modpack, its important to `list` all the mods and make sure there isn't something else
+in the mods folder that you don't want in pack
+```shell
+$ ./Rustique list
+```
+```markdown
+╭──────────────────────────┬───────────────────┬─────────┬─────────────────┬────────────────────┬──────────────────────┬────────────────────────────────╮
+│ Name                     ┆ ModID             ┆ Version ┆ Latest Version  ┆ Dependencies       ┆ Missing Dependencies ┆ Description                    │
+╞══════════════════════════╪═══════════════════╪═════════╪═════════════════╪════════════════════╪══════════════════════╪════════════════════════════════╡
+│ Alchemy                  ┆ alchemy           ┆  1.6.39 ┆ 1.6.39 (pinned) ┆                    ┆                      ┆ An alchemy mod that adds a     │
+│                          ┆                   ┆         ┆                 ┆                    ┆                      ┆ couple of player enhancing     │
+│                          ┆                   ┆         ┆                 ┆                    ┆                      ┆ potions.                       │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Combat Overhaul          ┆ combatoverhaul    ┆   0.3.9 ┆           0.3.9 ┆ [overhaullib@*]    ┆                      ┆                                │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Combat Overhaul : Armory ┆ armory            ┆   0.2.4 ┆           0.2.4 ┆ [combatoverhaul@*] ┆                      ┆ Weapons, shields and armor     │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Overhaul Library         ┆ overhaullib       ┆   0.2.8 ┆           0.2.8 ┆                    ┆                      ┆                                │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Primitive Survival       ┆ primitivesurvival ┆   3.7.7 ┆           3.7.7 ┆                    ┆                      ┆ Traps, fishing, and a whole    │
+│                          ┆                   ┆         ┆                 ┆                    ┆                      ┆ lot more (ft. Siddly,          │
+│                          ┆                   ┆         ┆                 ┆                    ┆                      ┆ BluryFace, CaptainOats,        │
+│                          ┆                   ┆         ┆                 ┆                    ┆                      ┆ JapanHasRice, and Brady_The)   │
+╰──────────────────────────┴───────────────────┴─────────┴─────────────────┴────────────────────┴──────────────────────┴────────────────────────────────╯
+```
+Everything looks good here. All the mods have all their dependencies installed, because we used the `install` command and there are no 
+extra mods. Time to bundle it all up
+
+Feel free to change the name of your modpack or include extra information, checkout `Rustique modpack help create` to see all the flags. 
+This tutorial will only set the required flags.
+
+```shell
+$ ./Rustique modpack create -n "Theysa super cool modpack" -m tscm -v 0.1.0 
+```
+```markdown
+╭───────────────────────────────────────────────────────────────────────────────────────────────────────╮
+  Your modpack has been created and saved to:   /home/../.config/rustique/modpacks/mypacks/tscm.zip  
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────── 
+  Your modpack mods have been saved to:         /home/../.config/rustique/modpacks/installed/tscm    
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+Woot! We have our very own modpack now! Let's list out our mod packs and see what it looks like.
+
+This command will show **ONLY YOUR CREATED** modpacks. If you want to see the packs you installed, omit `local`.
+```shell
+./Rustique modpack local list
+```
+```markdown
+╭───────────────────────────┬───────┬─────────┬───────────────────────────────────────────────────────────────────────────────┬─────────────╮
+│ Name                      ┆ ModID ┆ Version ┆ Dependencies                                                                  ┆ Description │
+╞═══════════════════════════╪═══════╪═════════╪═══════════════════════════════════════════════════════════════════════════════╪═════════════╡
+│ Theysa super cool modpack ┆ tscm  ┆   0.1.0 ┆ [alchemy@1.6.39], [armory@0.2.4], [combatoverhaul@0.3.9], [overhaullib@0.2.8] ┆             │
+╰───────────────────────────┴───────┴─────────┴───────────────────────────────────────────────────────────────────────────────┴─────────────╯
+```
+Isn't that cool?! You're first modpack! And it shows all the relevant information. This pack is ready to be uploaded so others can use it!
+
+One thing to note is that the modpack file DOES NOT contain the actual mods themselves. All it does is add those as dependencies, as you can 
+see from the list above, so that programs which can install dependencies (like rustique) can download the files automatically.
+See the [Install](#install) section to learn more about installing modpacks
+
+#### How do I share my modpack?
+The part that you want to share is the .zip that is created. From the example above that would `/home/../.config/rustique/modpacks/mypacks/tscm.zip`. 
+This file can be uploaded to the moddb site and anyone using Rustique will be able to use `Rustique modpack install tscm` and install it!
+
+When you upload your modpack, make sure to set the URL Alias to the modpack ID. 
+
+#### How do I use my own modpack?
+
+See [Enable/Disable](#enabledisable)
 
 ## List
 
+List is pretty straight forward and there are two versions. One to show the modpacks you created and one to show the modpacks
+you installed.
+
+### List Installed Modpacks
+Lets say you installed `tmmv` which is a real modpack you can find [HERE](https://mods.vintagestory.at/show/mod/23104)
+
+```shell
+$ ./Rustique modpack list
+```
+```markdown
+╭────────────────────────────────┬───────┬─────────┬────────────────┬────────────────────────────────────┬───────────────────────────────────╮
+│ Name                           ┆ ModID ┆ Version ┆ Latest Version ┆ Dependencies                       ┆ Description                       │
+╞════════════════════════════════╪═══════╪═════════╪════════════════╪════════════════════════════════════╪═══════════════════════════════════╡
+│ Temporal Magic Machine Village ┆ tmmv  ┆   1.1.4 ┆          1.1.4 ┆ [ancienttools@1.5.25]              ┆ Modpack loader for some nice      │
+│                                ┆       ┆         ┆                ┆  [angelbelt@1.6.0]                 ┆ mods. Core features are: new      │
+│                                ┆       ┆         ┆                ┆  [animalcages@3.2.2]               ┆ technology after the steel age,   │
+│                                ┆       ┆         ┆                ┆  [axleinblocks@1.20.1-rc.5]        ┆ magic, automation and concrete as │
+│                                ┆       ┆         ┆                ┆  [butchering@1.8.2]                ┆ well as the ability to find and   │
+│                                ┆       ┆         ┆                ┆  [carryon@1.8.0], [cats@3.2.0]     ┆ found villages!                   │
+│                                ┆       ┆         ┆                ┆  [chiseltools@1.14.17]             ┆                                   │
+│                                ┆       ┆         ┆                ┆  [continentalworld@1.1.0]          ┆                                   │
+│                                ┆       ┆         ┆                ┆  [craftablejparts@1.0.0]           ┆                                   │
+                                                                            ... truncated..
+│                                ┆       ┆         ┆                ┆  [viesblocks@2.5.1]                ┆                                   │
+│                                ┆       ┆         ┆                ┆  [viescraftmachines@2.4.0]         ┆                                   │
+│                                ┆       ┆         ┆                ┆  [vsquest@2.0.0]                   ┆                                   │
+│                                ┆       ┆         ┆                ┆  [vsvillage@2.0.0]                 ┆                                   │
+│                                ┆       ┆         ┆                ┆  [wolftaming@3.0.6], [xlib@0.8.16] ┆                                   │
+│                                ┆       ┆         ┆                ┆  [xskills@0.8.19]                  ┆                                   │
+╰────────────────────────────────┴───────┴─────────┴────────────────┴────────────────────────────────────┴───────────────────────────────────╯
+```
+
+### List Created Modpacks
+There is a different command for custom modpacks to keep things seperated.
+```shell
+$ Rustique modpack local list
+```
+```markdown
+╭───────────────────────────┬───────┬─────────┬───────────────────────────────────────────────────────────────────────────────┬─────────────╮
+│ Name                      ┆ ModID ┆ Version ┆ Dependencies                                                                  ┆ Description │
+╞═══════════════════════════╪═══════╪═════════╪═══════════════════════════════════════════════════════════════════════════════╪═════════════╡
+│ Theysa super cool modpack ┆ tscm  ┆   0.1.0 ┆ [alchemy@1.6.39], [armory@0.2.4], [combatoverhaul@0.3.9], [overhaullib@0.2.8] ┆             │
+╰───────────────────────────┴───────┴─────────┴───────────────────────────────────────────────────────────────────────────────┴─────────────╯
+```
+
 ## Update 
 
-## Enable/Disable
+There are actually two different was to update a modpack. The first is to update the pack file that the author publishes on 
+the moddb. This would possibly new mods or even remove mods.
 
+The second would be to update the mods themselves manually, outside what the author of the pack publishes. 
+
+Just keep in mind that update mods mid-game *could* mess up your world, so make sure to do a backup if you choose to update your packs
+
+### How to update a modpack (Upstream) 
+To keep your modpack up-to-date with what the author has in mind you run the following command:
+```shell
+$ Rustique modpack update tmmv
+```
+```markdown
+╭─────────────────────────────────────╮
+  Modpack tmmv is already up to date!  
+╰─────────────────────────────────────╯
+```
+
+In this case, our modpack was already up-to-date, so nothing to be done. This is the upstream version, kept in-line with the packs author.
+
+### How to update mods in a modpack 
+Now, say you enjoy the modpack you are using but want to update the actual mods because the pack author hasn't in a while, (like you saw above).
+We can easily update the `tmmv` mods with ease using the modpack aliasing feature. This enables you to use `install, update, delete, list` directly on the 
+modpacks mod folder. 
+
+Let's run sync first so we have the latest information.
+
+(--with-mpk OR -w)
+```shell
+$ Rustique -w tmmv sync
+```
+```markdown
+╭────────────────────────────────────────────────────────────────────╮
+  Syncing...      /home/.../.config/rustique/modpacks/installed/tmmv  
+╰────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────╮
+  Sync operation completed:    2.12s  
+╰────────────────────────────────────╯
+```
+
+Now lets check if there are any updates using list to see the mods. We'll use list -u to show only those that need updated, otherwise the list is super long.
+
+```shell
+$ Rustique --with-mpk tmmv list -u 
+```
+
+```markdown
+╭─────────────────────┬──────────────────────────┬─────────┬────────────────┬──────────────────────────┬──────────────────────┬─────────────────────────╮
+│ Name                ┆ ModID                    ┆ Version ┆ Latest Version ┆ Dependencies             ┆ Missing Dependencies ┆ Description             │
+╞═════════════════════╪══════════════════════════╪═════════╪════════════════╪══════════════════════════╪══════════════════════╪═════════════════════════╡
+│ Butchering          ┆ butchering               ┆   1.8.2 ┆          1.9.0 ┆                          ┆                      ┆ Carry animals back to   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ your place for proper   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ butchering.             │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Electrical          ┆ electricalprogressivebas ┆  0.9.10 ┆          1.0.2 ┆ [electricalprogressiveco ┆                      ┆ Brings electricity into │
+│ Progressive: Basics ┆ ics                      ┆         ┆                ┆ re@0.9.10]               ┆                      ┆ the game!               │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Electrical          ┆ electricalprogressivecor ┆  0.9.10 ┆          1.0.2 ┆                          ┆                      ┆ Brings electricity into │
+│ Progressive: Core   ┆ e                        ┆         ┆                ┆                          ┆                      ┆ the game!               │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Electrical          ┆ electricalprogressiveqol ┆  0.9.10 ┆          1.0.1 ┆ [electricalprogressiveba ┆                      ┆ Brings electricity into │
+│ Progressive: QoL    ┆                          ┆         ┆                ┆ sics@0.9.10], [electrica ┆                      ┆ the game!               │
+│                     ┆                          ┆         ┆                ┆ lprogressivecore@0.9.10] ┆                      ┆                         │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Hydrate Or Diedrate ┆ hydrateordiedrate        ┆   2.1.0 ┆          2.1.2 ┆                          ┆                      ┆ Adds a thirst and hot   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ weather mechanic to the │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ game.                   │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ RP Voice Chat       ┆ rpvoicechat              ┆  2.3.17 ┆         2.3.18 ┆                          ┆                      ┆ A mod that adds in game │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ voice proximity chat!   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ Also bunch of in-game   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ communication tools!    │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ Rustbound Magic     ┆ rustboundmagic           ┆   2.5.3 ┆          2.5.6 ┆                          ┆                      ┆ Adds magic to Vintage   │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ Story.                  │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ chiseltools         ┆ chiseltools              ┆ 1.14.17 ┆        1.14.18 ┆                          ┆                      ┆ Quentin's Chiseling     │
+│                     ┆                          ┆         ┆                ┆                          ┆                      ┆ Tools'                  │
+╰─────────────────────┴──────────────────────────┴─────────┴────────────────┴──────────────────────────┴──────────────────────┴─────────────────────────╯
+```
+Nice! Looks like there are plenty things to update. Now, you could always use `Rustique info modid` to see the changelogs for those update, but we're going to just
+blindly update all the mods :3
+
+```shell
+$ Rustique -w tmmv update -a
+```
+```markdown
+╭──────────────────╮
+  Updating mods...  
+╰──────────────────╯
+╭────────────────────────────────┬─────────╮
+│     Successfully Installed     ┆         │
+╞════════════════════════════════╪═════════╡
+│ Butchering                     ┆ 1.9.0   │
+│ Electrical Progressive: Basics ┆ 1.0.2   │
+│ Electrical Progressive: Core   ┆ 1.0.2   │
+│ Electrical Progressive: QoL    ┆ 1.0.1   │
+│ Hydrate Or Diedrate            ┆ 2.1.2   │
+│ RP Voice Chat                  ┆ 2.3.18  │
+│ Rustbound Magic                ┆ 2.5.6   │
+│ chiseltools                    ┆ 1.14.18 │
+╰────────────────────────────────┴─────────╯
+╭──────────────────────────╮
+│ Total mods Installed   8 │
+╰──────────────────────────╯
+╭──────────────────────────────────────╮
+  Update operation completed:    1.00s  
+╰──────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────╮
+  Syncing...       /home/../.config/rustique/modpacks/installed/tmmv  
+╰────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────╮
+  Sync operation completed:    2.34s  
+╰────────────────────────────────────╯
+```
+Nice and fast! ~3s to update 8 mods. 
+
+And thats it! The mods for tmmv have been fully updated! Now, keep in mind if you update using this method and then decide to update the pack itself (upstream version)
+all these changes will be overridden. 
+
+## Enable/Disable
+Enabling and disabling your modpacks works the same for both created and installed modpacks. 
+```shell
+$ Rustique modpack enable tmmv
+```
+```markdown
+╭───────────────────────────────────╮
+  Modpack: [tmmv] has been enabled!  
+╰───────────────────────────────────╯
+```
+Nice and simple. You can see what packs are enabled with list. It'll show (enabled) next to the ModID.
+```shell
+$ Rustique modpack list
+```
+```markdown
+╭────────────────────────────────┬────────────────┬─────────┬────────────────┬─────────────────────────────────────┬────────────────────────────────────╮
+│ Name                           ┆ ModID          ┆ Version ┆ Latest Version ┆ Dependencies                        ┆ Description                        │
+╞════════════════════════════════╪════════════════╪═════════╪════════════════╪═════════════════════════════════════╪════════════════════════════════════╡
+│ Temporal Magic Machine Village ┆ (enabled) tmmv ┆   1.1.4 ┆          1.1.4 ┆ [ancienttools@1.5.25]               ┆ Modpack loader for some nice mods. │
+│                                ┆                ┆         ┆                ┆  [angelbelt@1.6.0]                  ┆ Core features are: new technology  │
+│                                ┆                ┆         ┆                ┆  [animalcages@3.2.2]                ┆ after the steel age, magic,        │
+│                                ┆                ┆         ┆                ┆  [axleinblocks@1.20.1-rc.5]         ┆ automation and concrete as well as │
+│                                ┆                ┆         ┆                ┆  [butchering@1.8.2]                 ┆ the ability to find and found      │
+│                                ┆                ┆         ┆                ┆  [carryon@1.8.0], [cats@3.2.0]      ┆ villages!                          │
+```
+
+If you want to enable your modpack, just replace `tmmv` with your modpacks ID. Use `Rustique modpack local list` if you don't remeber what it is.
 ## Info
+`Rustique modpack info` is basically the same as `Rustique info`. I plan on adding some pack specific things in there, but that's not in just yet.
+
+```shell
+$ Rustique modpack info tmmv
+```
+```markdown
+╭───────────┬─────────────────────────────────────────────╮
+│ 3908      ┆        Temporal Magic Machine Village       │
+╞═══════════╪═════════════════════════════════════════════╡
+│ Author    ┆ Snossoz                                     │
+│ URL       ┆ https://mods.vintagestory.at/show/mod/23104 │
+│ Side      ┆ both                                        │
+│ Tags      ┆ Cheat, Other                                │
+│ Downloads ┆ 303                                         │
+│ Follows   ┆ 16                                          │
+│ Comments  ┆ 2                                           │
+╰───────────┴─────────────────────────────────────────────╯
+╭─────────┬───────────────────────┬─────────────────────────────────────────────────────────╮
+│ Version ┆ Game Versions         ┆                        Changelog                        │
+╞═════════╪═══════════════════════╪═════════════════════════════════════════════════════════╡
+│ 1.1.4   ┆ 1.20.10, 1.20.11-rc.1 ┆ Just an update                                          │
+│         ┆                       ┆                                                         │
+│ 1.1.3   ┆ 1.20.10, 1.20.11-rc.1 ┆ * Huge Update                                           │
+│         ┆                       ┆ * Removed Natural Spawns (no longer compatible with VS) │
+│         ┆                       ┆                                                         │
+│ 1.1.2   ┆ 1.20.9                ┆ Just an update                                          │
+│         ┆                       ┆                                                         │
+╰─────────┴───────────────────────┴─────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+  By default, this list is limited to 3 versions. To see all versions, use [-v 0]. To see an arbitrary number of versions n, use [-v n].  
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+This shows what you would expect.

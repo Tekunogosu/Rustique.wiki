@@ -30,7 +30,7 @@ If you like this project, consider supporting my tea habbit so I can keep workin
 The commands are broken down into a few different sections . 
 
 ### [[Primary|Primary]]
-These are the main command you'll use to manage your mods.
+These are the main commands you'll use to manage your mods.
 
 * Sync
 * List
@@ -48,13 +48,12 @@ Utility commands are mostly for ease-of-use, but don't directly affect your mods
 ### [[Modpacks |Modpacks]]
 Modpacks are treated differently than mods, but work off very similar commands
 
-* List
-* Create
-* Install
-* Update
-* Enable
-* Disable
-* Info
+* [Example Installation](modpacks#example-of-installation)
+* [List](modpacks#list)
+* [Create](modpacks#create)
+* [Update](modpacks#update)
+* [Enable/Disable](modpacks#enabledisable)
+* [Info](modpacks#info)
 
 ### [[Config|Config]]
 Rustique has a quite a few variables you can use to modify how Rustique works.
