@@ -162,7 +162,7 @@ Usage: Rustique list [OPTIONS]
 
 ---
 
-Running [Sync](#sync) first is a good idea to get the most accurate info. If you have never used sync before, sync runs automatically the first time you run this.
+Running [Sync](#sync) first is a good idea to get the most accurate info. If there is no sync file present, sync will run first automatically.
 
 
 ### Flags
@@ -171,6 +171,16 @@ Running [Sync](#sync) first is a good idea to get the most accurate info. If you
 * `-g, --game-versions <MAJOR.MINOR>`
   * This flag shows all the valid VS game versions. This is most useful when using the [Download](utility#download) command or for pinning game versions.
   * Example: -g 1.20 - This will show all valid game versions for 1.20.X.
+* `-e, --export-as <TYPE>`
+  * Export to a different format. Right now only `csv` is a valid choice. More may be added in the future
+* `-c, --columns <COLUMNS>`
+  * --columns overrides the listed columns shown with the values you pass here
+  * Valid columns: `[name, mod-id, version, latest-version, deps, missing-deps, changelog, description, website, game-version, last-update-local, last-update-remote, pinned-version, has-backup, filename, mod-url]`
+  * **NOTE:**  If you choose to display the changelog AND export as csv, the changelog column may get truncated due extra long values. Save the output to a file if you need to save the results with changelog with `-f /path/to/file`
+* `-f, --file-path`
+  * Save the output of list to a file. This may be required if you are displaying the changelog and want to export as CSV.
+  * **REQUIRES** `-e csv` for now. 
+  
   
 
 List is one of the more simple commands. It'll show you some info about all the mods you have installed. The table columns can be configured
@@ -399,4 +409,96 @@ All without having to track down all the dependencies on your own! Pretty nice, 
 
 ## Delete
 
-...
+---
+Usage: Rustique delete [OPTIONS] 
+
+---
+
+Delete does what it says, deletes mods. You MUST provide `[-m, --mod-id]` OR `[-a, --all]`.
+There is not much nuance to this command, you use it to delete things.
+
+
+**CAUTION:** There is NO confirmation with delete. Be sure what you are deleting is what you want to delete.
+Of course, you can easily reinstall if you need.
+
+### Flags
+
+* `-m, --mod-id ...`
+  * Specify the mod(s) you would like to delete. You use a list here. Example: `Rustique delete -m alchemy armory`
+  * You can specify a specific version with the following: `-m modid@version`, EXAMPLE: `-m alchemy@1.6.49`
+  * **REQUIRED:** This field is required, unless you use `-a, --all`. 
+* `-b, --mod-backups`
+  * Used with `-m, --mod-id` to delete the backups of the mod specified
+  * Mod backups only happen if you have them enabled in the config. See [Config](config#backups)
+* `-a, --all <TYPE>`
+  * Specifying -a will allow you to delete ALL of the particular type.
+  * If **TYPE** is `mods`, then ALL mods in your mod dir will be deleted, EXCEPT for any modpack mods. 
+  * If **TYPE** is `backups`, then ALL mods that have been backup will be deleted. 
+  * If **TYPE** is `both`, then ALL mods AND backups will be deleted, EXCEPT for modpack mods. The backups for modpack mods are in the same location as any other backup, so those would be removed.
+  * Valid TYPE: `[mods, backups, both]`
+
+
+### How to use
+Delete is pretty straight forward. Call `delete` with `-m modid`  and it will remove. 
+
+#### Example
+For this example we have the following mods installed.
+
+```markdown
+╭──────────────────────────┬────────────────┬─────────╮
+│ Name                     ┆ ModID          ┆ Version │
+╞══════════════════════════╪════════════════╪═════════╡
+│ Alchemy                  ┆ alchemy        ┆  1.6.49 │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┤
+│ Alchemy                  ┆ alchemy        ┆  1.6.50 │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┤
+│ Combat Overhaul          ┆ combatoverhaul ┆   0.3.9 │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┤
+│ Combat Overhaul : Armory ┆ armory         ┆   0.2.4 │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌┤
+│ Overhaul Library         ┆ overhaullib    ┆   0.2.8 │
+╰──────────────────────────┴────────────────┴─────────╯
+```
+In our above example, we ended up with 2 alchemy mods installed and we only want the latest version. 
+Lets remove ONLY Alchemy 1.6.49. You can pass the version with the modid like modid@version to remove a specific version.
+
+```shell
+$ Rustique delete -m alchemy@1.6.49
+```
+```markdown
+╭─────────────────────────────────────────────────────────────╮
+│ Successfully deleted:   [alchemy@1.6.49:alchemy_1.6.49.zip] │
+╰─────────────────────────────────────────────────────────────╯
+```
+
+Pretty simple. 
+
+Lets remove all the mods now, lets say we are prepping to use a modpack, which is easy enough.
+```shell
+$ Rustique delete -a mods
+```
+```markdown
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Successfully deleted:   [["/home/..../.config/VintagestoryData/Mods/alchemy_1.6.50.zip",       │
+│                         "/home/..../.config/VintagestoryData/Mods/armory_0.2.4.zip",           │
+│                         "/home/..../.config/VintagestoryData/Mods/combatoverhaul_0.3.9.zip",   │
+│                         "/home/..../.config/VintagestoryData/Mods/overhaullib_0.2.8.zip",      │
+│                         "/home/..../.config/VintagestoryData/Mods/rustique-sync.json",         │
+│                         "/home/..../.config/VintagestoryData/Mods/alchemy_1.6.49.zip"]]        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+The output will always show you which file it deletes. Notice that here it deletes the `rustique-sync.json` file as well.
+This is because without any mods, there is no need to have a synce file thats outdated. 
+A new sync file will be built the next time you install a new mod.
+
+#### Errors
+
+If you see the following message when you try to delete something, then you need to run `sync` first. 
+Delete requires the information sync provides to ensure it deletes the correct file.
+
+```markdown
+2025-06-05T19:13:16.890636Z  WARN main ThreadId(01) "alchemy"@Some("1.6.49") not found
+╭────────────────────────────╮
+│ Successfully deleted:   [] │
+╰────────────────────────────╯
+```

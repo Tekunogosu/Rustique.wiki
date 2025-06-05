@@ -1,12 +1,12 @@
 # Modpacks Overview
 
-By default, it seems that there is not any easy way to manage modpacks.
-The forums have a section for people to share them, but mostly its people sharing links to cloud hosted archives that contain the actual modpacks.
-This, to me, is not an ideal way to handle modpacks. 
+By default, it seems that there is no easy way to manage modpacks. 
+The forums have a section for people to share them, but mostly it's people sharing links to cloud-hosted archives that contain the actual modpacks. 
+This, to me, is not the ideal way; enter, Rustique!
 
 Rustique takes a different approach and gives you full control over managing your modpacks. 
-You can even use multiple mod packs at once! Of course you'll want to make sure the mods don't overlap or you might end up with a broken world. 
-The point is, you CAN do that. And the best part, you can ENABLE these modpacks WITHOUT clobbering your existing mods. 
+You can even use multiple modpacks at once! Of course, you'll want to make sure the mods don't overlap, or you might end up with a broken world. 
+The point is, you CAN do that. And the best part? You can ENABLE these modpacks WITHOUT clobbering your existing mods.
 
 ### How does this work?
 Ok now for the meat and potatoes, as they say.
@@ -21,7 +21,6 @@ Thats it! Once you run the game you'll see all the mods you've enabled. The adva
 
 Ok, that was a lot of words and it was probably poorly explained, my bad.. Lets go through an example from start to finish, so you can see how to install and enable a modpack for the first time.
 
-
 ### Where do you get modpacks?
 Before we jump into installing, you might be wondering where you can even find modpacks. The modDB doesn't have anything that lets you find mods packs specifically.
 The forums does have a section for modpacks, but mostly these are files hosted on things like dropbox or google drive containing all the mods already. Rustique **DOES NOT** work with those.
@@ -34,7 +33,6 @@ Hopefully any pack created with rustique, the author will mention its compatible
 
 
 Ok, on to the actual example
-
 
 ### Example of Installation
 I'm going to walk through using `Rustique` to locate a modpack and install it, all without every having to leave your terminal or visiting the modDB website. 
@@ -536,6 +534,7 @@ $ Rustique modpack list
 ```
 
 If you want to enable your modpack, just replace `tmmv` with your modpacks ID. Use `Rustique modpack local list` if you don't remeber what it is.
+
 ## Info
 `Rustique modpack info` is basically the same as `Rustique info`. I plan on adding some pack specific things in there, but that's not in just yet.
 
